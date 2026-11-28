@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<title>Delta Script Generator V3</title>
+<style>
+:root{--bg:#080812;--panel:#111225;--panel2:#171a31;--line:#292d50;--text:#f4f5ff;--muted:#9da3c4;--a:#8b5cf6;--b:#22d3ee;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#29205b 0,transparent 34%),radial-gradient(circle at 100% 20%,#07384a 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:22px 15px 50px}.hero{text-align:center;padding:24px 8px 20px}.logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--a),var(--b));font-size:30px;box-shadow:0 0 35px #8b5cf655}
+h1{font-size:clamp(25px,6vw,38px);margin:13px 0 4px;letter-spacing:.3px}.sub{color:var(--muted);margin:0}.pill{display:inline-block;border:1px solid #4d3c83;background:#211944;color:#d9caff;border-radius:99px;padding:4px 11px;font-size:12px;margin-top:12px}
+.card{background:linear-gradient(180deg,#15172c,#101222);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 40px #0005}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin:10px 0}label{display:block;color:#d9dcf5;font-weight:650;font-size:13px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#090b18;border:1px solid #343957;color:var(--text);border-radius:11px;padding:12px 13px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--b);box-shadow:0 0 0 3px #22d3ee20}textarea{min-height:240px;resize:vertical;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.help{color:var(--muted);font-size:12px;margin-top:6px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:750;font-size:14px;cursor:pointer;color:#080812;background:linear-gradient(100deg,#a78bfa,#67e8f9);min-height:44px}
+button.secondary{background:#242844;color:#e9eaff;border:1px solid #3b4268}button:disabled{opacity:.5;cursor:not-allowed}
+.status{display:none;padding:12px 14px;border-radius:11px;margin-top:14px;background:#191d32;border:1px solid #3b4268;color:#dce4ff;white-space:pre-wrap}
+.status.ok{display:block;border-color:#17664e;background:#0c2822;color:#a7f3d0}.status.err{display:block;border-color:#713044;background:#2b111c;color:#fecdd3}.status.info{display:block}
+.progress{height:7px;background:#252944;border-radius:20px;overflow:hidden;margin-top:12px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .25s}
+.result{display:none}.result textarea{min-height:100px}.smallbtn{padding:9px 12px;min-height:38px}.warn{border:1px solid #725a27;background:#28200e;color:#fce7a1;padding:12px;border-radius:12px;font-size:12px}
+footer{text-align:center;color:#8188aa;font-size:12px;padding:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:15px}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="logo">⚡</div>
+ <h1>DELTA SCRIPT GENERATOR <span style="background:linear-gradient(90deg,#c4b5fd,#67e8f9);color:transparent;background-clip:text">V3</span></h1>
+ <p class="sub">Lua uploader • GitHub RAW link builder</p>
+ <span class="pill">MOBILE FRIENDLY · SINGLE HTML</span>
+</header>
+
+<div class="card">
+ <h2>01 · GitHub connection</h2>
+ <div class="warn">Token GitHub adalah rahasia. Masukkan hanya pada perangkat pribadi. Token dipakai sementara di memori halaman ini dan tidak disimpan ke localStorage. Jangan bagikan file HTML yang berisi token (token tidak ditanam di file ini).</div>
+ <div class="grid">
+  <div class="field"><label for="owner">GitHub username</label><input id="owner" value="triarya2025-glitch" autocomplete="off"></div>
+  <div class="field"><label for="repo">Repository</label><input id="repo" value="-DeltaScripts" autocomplete="off"></div>
+ </div>
+ <div class="field"><label for="token">Fine-grained Personal Access Token</label><input id="token" type="password" placeholder="Tempel token GitHub di sini" autocomplete="off" autocapitalize="off"></div>
+ <div class="help">Token perlu akses ke repository ini dengan Contents: Read and write. Jangan kirim token ke siapa pun.</div>
+</div>
+
+<div class="card">
+ <h2>02 · Script details</h2>
+ <div class="grid">
+  <div class="field"><label for="filename">Nama file (tanpa spasi lebih baik)</label><input id="filename" value="myscript.lua" placeholder="contoh: myscript.lua"></div>
+  <div class="field"><label for="branch">Branch</label><input id="branch" value="main"></div>
+ </div>
+ <div class="field"><label for="lua">Tempel script Lua</label><textarea id="lua" spellcheck="false" placeholder="-- Tempel script Lua milikmu di sini..."></textarea></div>
+ <div class="actions">
+  <button id="generate">⚡ Upload & Generate</button>
+  <button class="secondary" id="clear">Reset</button>
+ </div>
+ <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+ <div class="status" id="status" role="status"></div>
+</div>
+
+<div class="card result" id="result">
+ <h2>03 · Hasil selesai</h2>
+ <div class="field"><label>GitHub RAW URL</label><textarea id="raw" readonly></textarea><div class="actions"><button class="smallbtn" id="copyRaw">Copy RAW URL</button></div></div>
+ <div class="field"><label>Loadstring</label><textarea id="loadstring" readonly></textarea><div class="actions"><button class="smallbtn" id="copyLoad">Copy Loadstring</button></div></div>
+ <p class="help">Gunakan hanya pada proyek/game milikmu atau lingkungan yang memang mengizinkan script eksternal. Pastikan isi script aman sebelum menjalankannya.</p>
+</div>
+<footer>DELTA SCRIPT GENERATOR V3 · File ini berjalan lokal di browser.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const status=$('status'), progress=$('progress'), bar=$('bar');
+function show(message,type='info'){status.textContent=message;status.className='status '+type}
+function setProgress(n){progress.style.display='block';bar.style.width=n+'%'}
+function b64utf8(str){const bytes=new TextEncoder().encode(str);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
+function safePath(name){return name.trim().replace(/^\/+/, '').split('/').map(p=>encodeURIComponent(p)).join('/')}
+async function api(url,options,token){
+ const response=await fetch(url,{...options,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.message||('GitHub API error '+response.status));
+ return data;
+}
+$('generate').addEventListener('click',async()=>{
+ const owner=$('owner').value.trim(),repo=$('repo').value.trim(),token=$('token').value.trim();
+ const filename=$('filename').value.trim(),branch=$('branch').value.trim()||'main',lua=$('lua').value;
+ $('result').style.display='none';status.className='status';progress.style.display='none';bar.style.width='0';
+ if(!owner||!repo||!token||!filename||!lua.trim()){show('Lengkapi username, repository, token, nama file, dan isi Lua terlebih dahulu.','err');return}
+ if(!/^[A-Za-z0-9._/-]+$/.test(filename)||filename.includes('..')){show('Nama file hanya boleh memakai huruf, angka, titik, garis bawah, strip, dan folder /.','err');return}
+ const path=safePath(filename), base=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+ const btn=$('generate');btn.disabled=true;btn.textContent='Mengunggah...';
+ try{
+  show('Memeriksa repository dan file...', 'info');setProgress(20);
+  let sha;
+  try{const old=await api(base+'?ref='+encodeURIComponent(branch),{method:'GET'},token);sha=old.sha}catch(e){if(!String(e.message).toLowerCase().includes('not found'))throw e}
+  setProgress(48);
+  const body={message:(sha?'Update ':'Add ')+filename,content:b64utf8(lua),branch};
+  if(sha)body.sha=sha;
+  show('Mengunggah file Lua ke GitHub...', 'info');
+  await api(base,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},token);
+  setProgress(85);
+  const raw=`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(decodeURIComponent).join('/')}`;
+  const load=`loadstring(game:HttpGet("${raw}"))()`;
+  $('raw').value=raw;$('loadstring').value=load;
+  $('result').style.display='block';setProgress(100);
+  show('Selesai! File berhasil diunggah. RAW URL dan format loadstring sudah dibuat di bawah.','ok');
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){show('Gagal: '+e.message+'\nPeriksa token, nama repository, branch, dan izin Contents: Read and write.','err');setProgress(0)}
+ finally{btn.disabled=false;btn.textContent='⚡ Upload & Generate'}
+});
+$('clear').addEventListener('click',()=>{$('filename').value='myscript.lua';$('lua').value='';$('raw').value='';$('loadstring').value='';$('result').style.display='none';$('token').value='';status.className='status';progress.style.display='none';bar.style.width='0'});
+async function copyField(id,button){const value=$(id).value;if(!value)return;try{await navigator.clipboard.writeText(value);const old=button.textContent;button.textContent='Tersalin ✓';setTimeout(()=>button.textContent=old,1400)}catch(e){$(id).focus();$(id).select();show('Pilih teks lalu salin secara manual.','info')}}
+$('copyRaw').addEventListener('click',e=>copyField('raw',e.currentTarget));
+$('copyLoad').addEventListener('click',e=>copyField('loadstring',e.currentTarget));
+</script>
+</body>
+</html>
